@@ -176,7 +176,7 @@ const DEF_TARIFS=[
  {label:"Création de massif",unite:"h",prix:40,sap:false},
  {label:"Fournitures et plantes",unite:"u",prix:10,sap:false}];
 const DEF_SET={prenom:"",nom:"",entreprise:"",adresse:"",cp:"",ville:"",tel:"",email:"",siret:"",sap:"",iban:"",delai:15,startD:1,startF:1,tarifs:DEF_TARIFS};
-const APP_VERSION="2.0",APP_DATE="3 décembre 2026";
+const APP_VERSION="2.1",APP_DATE="3 décembre 2026";
 const UNITS=["h","m²","ml","u","forfait"];
 const THEMES=[
  {id:"foret",n:"Forêt",g:"#1f5a32",gd:"#1a4a2a",gk:"#4fae6c",g2:"#e3efdd",sun:"#f2b632",bg:"#f3f6ee"},
@@ -319,7 +319,8 @@ function installBanner(){
  const pwa=document.documentElement.classList.contains("pwa"),ios=/iPhone|iPad|iPod/i.test(navigator.userAgent);
  let off=false;try{off=localStorage.getItem("carnet-vert-hint")==="1"}catch(e){}
  if(pwa||!ios||off)return"";
- return`<div class="banner"><div class="grow"><b>Mets Carnet Vert en plein écran</b><br>Touche Partager <span aria-hidden="true">⬆︎</span> en bas de Safari, puis « Sur l’écran d’accueil ». Ensuite, ouvre-le toujours depuis l’icône : Safari et l’icône gardent chacun leurs propres données.</div><button class="x" data-act="hintOff" aria-label="Masquer">×</button></div>`;
+ const crios=/CriOS|FxiOS|EdgiOS/i.test(navigator.userAgent);
+ return`<div class="banner"><div class="grow"><b>Mets Carnet Vert en plein écran</b><br>${crios?"Touche le bouton Partager à droite de l’adresse, en haut,":"Touche Partager en bas de Safari,"} puis « Sur l’écran d’accueil » et laisse « Ouvrir en tant qu’app web » activé. Ensuite, ouvre-le toujours depuis l’icône : le navigateur et l’icône gardent chacun leurs propres données.</div><button class="x" data-act="hintOff" aria-label="Masquer">×</button></div>`;
 }
 function setupBanner(){
  const s=S.set;if(s.siret&&s.sap&&s.nom)return backupBanner();
