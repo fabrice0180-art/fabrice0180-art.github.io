@@ -175,6 +175,7 @@ const DEF_TARIFS=[
  {label:"Création de massif",unite:"h",prix:40,sap:false},
  {label:"Fournitures et plantes",unite:"u",prix:10,sap:false}];
 const DEF_SET={prenom:"",nom:"",entreprise:"",adresse:"",cp:"",ville:"",tel:"",email:"",siret:"",sap:"",iban:"",delai:15,startD:1,startF:1,tarifs:DEF_TARIFS};
+const APP_VERSION="1.8",APP_DATE="3 décembre 2026";
 const UNITS=["h","m²","ml","u","forfait"];
 const THEMES=[
  {id:"foret",n:"Forêt",g:"#1f5a32",gd:"#1a4a2a",gk:"#4fae6c",g2:"#e3efdd",sun:"#f2b632",bg:"#f3f6ee"},
@@ -335,7 +336,8 @@ function home(){
  <div class="card"><h2 style="font-size:20px;margin-bottom:6px">Cette semaine</h2>${list}</div>
  <div class="stats"><div class="card stat"><span class="small mute">À encaisser</span><b class="money">${eur(unpaid.reduce((s,d)=>s+tot(d),0))}</b><span class="small ${late?"":"mute"}" style="${late?"color:var(--red)":""}">${unpaid.length} facture${unpaid.length>1?"s":""}${late?" · "+late+" en retard":""}</span></div>
  <div class="card stat"><span class="small mute">Encaissé en ${esc(mName)}</span><b class="money">${eur(month)}</b><span class="small mute">À déclarer à l’Urssaf · ${eur(year)} en ${yr}</span></div></div>
- <div class="quick"><button class="btn" data-act="newDoc" data-t="devis">${ICON.devis}Nouveau devis</button><button class="btn" data-act="newDoc" data-t="facture">${ICON.fact}Nouvelle facture</button><button class="btn" data-act="newClient">${ICON.cli}Nouveau client</button></div>`;
+ <div class="quick"><button class="btn" data-act="newDoc" data-t="devis">${ICON.devis}Nouveau devis</button><button class="btn" data-act="newDoc" data-t="facture">${ICON.fact}Nouvelle facture</button><button class="btn" data-act="newClient">${ICON.cli}Nouveau client</button></div>
+ <p class="note" style="margin:4px 16px 8px">Carnet Vert · version ${APP_VERSION}</p>`;
 }
 function clientsView(){
  return`<div class="pagehead"><h1>Clients</h1><button class="btn pri sm" data-act="newClient">+ Client</button></div>
@@ -417,7 +419,8 @@ function setView(){
  ${s.tarifs.map((t,i)=>`<div class="tr"><textarea class="lbl" rows="1" data-ti="${i}" data-tf="label" aria-label="Prestation">${esc(t.label)}</textarea><select class="tu" data-ti="${i}" data-tf="unite" aria-label="Unité">${UNITS.map(u=>`<option ${u===t.unite?"selected":""}>${u}</option>`).join("")}</select><input class="tp" data-ti="${i}" data-tf="prix" inputmode="decimal" value="${esc(t.prix)}" aria-label="Prix en euros"><button class="sap" data-act="tSap" data-i="${i}" aria-pressed="${!!t.sap}">${t.sap?"Crédit d’impôt":"Non éligible"}</button><button class="x" data-act="tDel" data-i="${i}" aria-label="Supprimer ce tarif">×</button></div>`).join("")}
  <button class="btn pri sm" data-act="tAdd">+ Ajouter une prestation</button></div>
  <div class="card"><h2 style="font-size:20px">Sauvegarde</h2><p class="hint">Tes données sont enregistrées sur ce téléphone, nulle part ailleurs. Télécharge une copie chaque semaine et garde-la dans Fichiers, iCloud ou par e-mail. Elle sert aussi à retrouver tout sur un autre appareil avec « Restaurer une copie ».</p>
- <div class="row"><button class="btn sm" data-act="export">Télécharger une copie</button><label class="btn sm ghost">Restaurer une copie<input type="file" id="imp" accept=".json,application/json" hidden></label></div></div>`;
+ <div class="row"><button class="btn sm" data-act="export">Télécharger une copie</button><label class="btn sm ghost">Restaurer une copie<input type="file" id="imp" accept=".json,application/json" hidden></label></div></div>
+ <div class="card"><h2 style="font-size:20px">À propos</h2><p style="margin:6px 0 0"><b>Carnet Vert · version ${APP_VERSION}</b></p><p class="hint" style="margin:2px 0 0">Mise à jour du ${APP_DATE} · Édité par Fabrice M.</p></div>`;
 }
 
 /* ---------- fiche client ---------- */
