@@ -27,7 +27,7 @@
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(60px + env(safe-area-inset-bottom))}
 html.pwa,html.pwa body{height:100%;overscroll-behavior:none}
-html.pwa body{overflow:hidden;display:flex;flex-direction:column;position:fixed;top:0;right:0;bottom:0;left:0;height:auto;padding-bottom:0}
+html.pwa body{overflow:hidden;display:flex;flex-direction:column;position:fixed;top:0;right:0;bottom:calc(-1 * var(--gapfix,0px));left:0;height:auto;padding-bottom:0}
 html.pwa #scroll{flex:1;min-height:0;overflow-y:auto;overflow-x:clip;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;padding-bottom:16px}
 body.lock{overflow:hidden}
 h1,h2,h3{margin:0;line-height:1.1;text-wrap:balance}
@@ -159,6 +159,7 @@ textarea.lbl{display:block;width:100%;min-height:46px;padding:11px 12px;border-r
 .toast[hidden]{display:none}
 .toast button{border:0;background:none;color:var(--sun);font-weight:700;cursor:pointer;min-height:36px}
 </style>
+<div id="sap" aria-hidden="true" style="position:fixed;top:0;left:0;width:1px;height:env(safe-area-inset-top);visibility:hidden;pointer-events:none"></div>
 <div class="sheet" id="sheet" hidden><div class="scrim" data-act="close"></div><div class="panel" role="dialog" aria-modal="true"><div class="grab"></div><div id="sb"></div></div></div>
 <div class="toast" id="toast" hidden role="status"><span id="tt"></span><button id="tb" hidden></button></div>
 
@@ -175,7 +176,7 @@ const DEF_TARIFS=[
  {label:"Création de massif",unite:"h",prix:40,sap:false},
  {label:"Fournitures et plantes",unite:"u",prix:10,sap:false}];
 const DEF_SET={prenom:"",nom:"",entreprise:"",adresse:"",cp:"",ville:"",tel:"",email:"",siret:"",sap:"",iban:"",delai:15,startD:1,startF:1,tarifs:DEF_TARIFS};
-const APP_VERSION="1.9",APP_DATE="3 décembre 2026";
+const APP_VERSION="2.0",APP_DATE="3 décembre 2026";
 const UNITS=["h","m²","ml","u","forfait"];
 const THEMES=[
  {id:"foret",n:"Forêt",g:"#1f5a32",gd:"#1a4a2a",gk:"#4fae6c",g2:"#e3efdd",sun:"#f2b632",bg:"#f3f6ee"},
@@ -289,8 +290,18 @@ const HILLS=`<svg viewBox="0 0 400 96" preserveAspectRatio="xMidYMax slice" aria
 
 const grow=el=>{el.style.height="auto";el.style.height=(el.scrollHeight+2)+"px"};
 const growAll=()=>document.querySelectorAll("textarea.lbl").forEach(grow);
+let DIAG="";
+function fixVH(){
+ const r=document.documentElement;if(!r.classList.contains("pwa"))return;
+ const pr=document.getElementById("sap"),top=pr?pr.getBoundingClientRect().height:0;
+ const portrait=innerHeight>=innerWidth,sh=portrait?Math.max(screen.height,screen.width):Math.min(screen.height,screen.width);
+ const gap=Math.round(sh-innerHeight),fix=top>0&&gap>10&&gap<=top+16?gap:0;
+ r.style.setProperty("--gapfix",fix+"px");
+ DIAG=`écran ${sh} · fenêtre ${Math.round(innerHeight)} · marge haute ${Math.round(top)} · correction ${fix}`;
+}
+addEventListener("resize",fixVH);addEventListener("orientationchange",()=>setTimeout(fixVH,300));addEventListener("pageshow",fixVH);
 function render(){
- applyTheme();
+ applyTheme();fixVH();
  document.querySelectorAll(".tabs button").forEach(b=>{if(b.dataset.v===view)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
  const m=$("#main");
  if(view==="home")m.innerHTML=home();
@@ -420,7 +431,7 @@ function setView(){
  <button class="btn pri sm" data-act="tAdd">+ Ajouter une prestation</button></div>
  <div class="card"><h2 style="font-size:20px">Sauvegarde</h2><p class="hint">Tes données sont enregistrées sur ce téléphone, nulle part ailleurs. Télécharge une copie chaque semaine et garde-la dans Fichiers, iCloud ou par e-mail. Elle sert aussi à retrouver tout sur un autre appareil avec « Restaurer une copie ».</p>
  <div class="row"><button class="btn sm" data-act="export">Télécharger une copie</button><label class="btn sm ghost">Restaurer une copie<input type="file" id="imp" accept=".json,application/json" hidden></label></div></div>
- <div class="card"><h2 style="font-size:20px">À propos</h2><p style="margin:6px 0 0"><b>Carnet Vert · version ${APP_VERSION}</b></p><p class="hint" style="margin:2px 0 0">Mise à jour du ${APP_DATE} · Édité par Fabrice M.</p></div>`;
+ <div class="card"><h2 style="font-size:20px">À propos</h2><p style="margin:6px 0 0"><b>Carnet Vert · version ${APP_VERSION}</b></p><p class="hint" style="margin:2px 0 0">Mise à jour du ${APP_DATE} · Édité par Fabrice M.</p>${DIAG?`<p class="hint" style="margin:6px 0 0;font-size:13px">Affichage : ${esc(DIAG)}</p>`:""}</div>`;
 }
 
 /* ---------- fiche client ---------- */
