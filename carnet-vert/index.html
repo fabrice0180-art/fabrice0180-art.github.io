@@ -31,6 +31,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .app{max-width:640px;margin:0 auto}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<style id="themeVars"></style>
 </head>
 <body>
 <style>
@@ -87,6 +88,12 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .empty{text-align:center;padding:26px 10px}
 .empty svg{width:72px;height:72px;margin-bottom:8px}
+.sw{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px;margin:6px 0 14px}
+.sw button{display:flex;align-items:center;gap:8px;min-height:48px;padding:0 10px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:600;cursor:pointer;color:var(--ink)}
+.sw button[aria-pressed=true]{border:2px solid var(--g)}
+.sw i{display:flex}.sw i b{width:16px;height:16px;border-radius:50%;margin-right:-4px;border:2px solid var(--card)}
+.hero .logo{width:64px;height:64px;flex:none;object-fit:contain;background:#fff;border-radius:16px;padding:6px}
+.logoPrev{display:flex;align-items:center;gap:12px;margin:8px 0}.logoPrev img{max-width:160px;max-height:80px;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:12px;padding:6px}
 .banner{display:flex;gap:12px;align-items:center;background:light-dark(#fff4d6,#33280c);border:1px solid light-dark(#f3d98a,#5a4615);border-radius:16px;padding:12px 14px;margin:12px 16px}
 .banner .grow{flex:1;font-size:15px}
 </style>
@@ -161,6 +168,22 @@ const DEF_TARIFS=[
  {label:"Fournitures et plantes",unite:"u",prix:10,sap:false}];
 const DEF_SET={prenom:"",nom:"",entreprise:"",adresse:"",cp:"",ville:"",tel:"",email:"",siret:"",sap:"",iban:"",delai:15,startD:1,startF:1,tarifs:DEF_TARIFS};
 const UNITS=["h","m²","ml","u","forfait"];
+const THEMES=[
+ {id:"foret",n:"Forêt",g:"#1f5a32",gd:"#1a4a2a",gk:"#4fae6c",g2:"#e3efdd",sun:"#f2b632",bg:"#f3f6ee"},
+ {id:"olivier",n:"Olivier",g:"#5b6b2a",gd:"#46531f",gk:"#a9bf5a",g2:"#eef0dc",sun:"#e9a23b",bg:"#f6f6ee"},
+ {id:"ocean",n:"Océan",g:"#1d5577",gd:"#163f59",gk:"#5fb0de",g2:"#e0edf5",sun:"#f2b632",bg:"#f1f5f8"},
+ {id:"terre",n:"Terre cuite",g:"#9a4424",gd:"#7a321a",gk:"#e58a63",g2:"#f6e6dd",sun:"#f2c14e",bg:"#f8f3ef"},
+ {id:"ardoise",n:"Ardoise",g:"#334155",gd:"#1f2937",gk:"#94a3b8",g2:"#e5e9ef",sun:"#f59e0b",bg:"#f3f4f6"},
+ {id:"lavande",n:"Lavande",g:"#5b4a8f",gd:"#43366e",gk:"#a996e6",g2:"#ece8f6",sun:"#f2b632",bg:"#f5f3f9"}];
+const rgb=x=>[1,3,5].map(i=>parseInt(x.slice(i,i+2),16));
+const mix=(a,b,k)=>{const A=rgb(a),B=rgb(b);return"#"+A.map((v,i)=>Math.round(v+(B[i]-v)*k).toString(16).padStart(2,"0")).join("")};
+const curTheme=()=>THEMES.find(x=>x.id===S.set.theme)||THEMES[0];
+function applyTheme(){
+ const t=curTheme(),el=document.getElementById("themeVars");
+ if(el)el.textContent=`:root{--g:light-dark(${t.g},${t.gk});--gd:${t.gd};--g2:light-dark(${t.g2},${mix(t.gd,"#000000",.35)});--sun:${t.sun};--bg:light-dark(${t.bg},${mix(t.gd,"#000000",.74)});--card:light-dark(#ffffff,${mix(t.gd,"#000000",.56)});--line:light-dark(${mix(t.g2,"#000000",.07)},${mix(t.gd,"#000000",.25)});--h1:${mix(t.gd,"#ffffff",.13)};--h2:${mix(t.gd,"#ffffff",.27)};--h3:${mix(t.gd,"#ffffff",.06)};--h4:${mix(t.gd,"#ffffff",.42)}}`;
+ const m=S.set.mode,r=document.documentElement;if(m==="light"||m==="dark")r.dataset.theme=m;else delete r.dataset.theme;
+ const mt=document.querySelector('meta[name=theme-color]');if(mt)mt.content=t.gd;
+}
 const FREQ=[[0,"Pas de passage régulier"],[7,"Chaque semaine"],[14,"Toutes les 2 semaines"],[21,"Toutes les 3 semaines"],[30,"Chaque mois"],[60,"Tous les 2 mois"],[90,"Chaque trimestre"]];
 const MODES=["Virement","Chèque","Espèces","Carte bancaire","CESU préfinancé"];
 const LS="carnet-vert-v1";
@@ -248,14 +271,15 @@ const ICON={
  cli:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>`,
  leaf:`<svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="38" fill="var(--g2)"/><path d="M40 62c-12 0-19-8-19-19 10 0 19 5 19 19zm0 0c0-14 7-24 19-26 0 14-7 26-19 26z" fill="var(--g)"/></svg>`};
 const HILLS=`<svg viewBox="0 0 400 96" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-<circle cx="330" cy="34" r="18" fill="#f2b632"/><circle cx="330" cy="34" r="26" fill="#f2b632" opacity=".18"/>
-<path d="M0 70C60 40 120 44 180 60s140 6 220-22v58H0z" fill="#2c6e3f"/>
-<path d="M0 84c80-26 150-22 230-6s120 0 170-14v32H0z" fill="#3d8a51"/>
-<g fill="#24603a"><circle cx="40" cy="80" r="14"/><circle cx="62" cy="76" r="17"/><circle cx="86" cy="81" r="13"/><circle cx="250" cy="82" r="12"/><circle cx="270" cy="78" r="15"/><circle cx="292" cy="83" r="11"/></g>
-<g fill="#5aa86b" opacity=".55"><circle cx="58" cy="70" r="6"/><circle cx="266" cy="72" r="5"/></g>
-<path d="M0 92c100-10 300-10 400 0v4H0z" fill="#1a4a2a"/></svg>`;
+<circle cx="330" cy="34" r="18" style="fill:var(--sun)"/><circle cx="330" cy="34" r="26" style="fill:var(--sun)" opacity=".18"/>
+<path d="M0 70C60 40 120 44 180 60s140 6 220-22v58H0z" style="fill:var(--h1)"/>
+<path d="M0 84c80-26 150-22 230-6s120 0 170-14v32H0z" style="fill:var(--h2)"/>
+<g style="fill:var(--h3)"><circle cx="40" cy="80" r="14"/><circle cx="62" cy="76" r="17"/><circle cx="86" cy="81" r="13"/><circle cx="250" cy="82" r="12"/><circle cx="270" cy="78" r="15"/><circle cx="292" cy="83" r="11"/></g>
+<g style="fill:var(--h4)" opacity=".55"><circle cx="58" cy="70" r="6"/><circle cx="266" cy="72" r="5"/></g>
+<path d="M0 92c100-10 300-10 400 0v4H0z" style="fill:var(--gd)"/></svg>`;
 
 function render(){
+ applyTheme();
  document.querySelectorAll(".tabs button").forEach(b=>{if(b.dataset.v===view)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
  const m=$("#main");
  if(view==="home")m.innerHTML=home();
@@ -287,7 +311,8 @@ function home(){
  if(!S.clients.length)list=`<div class="empty">${ICON.leaf}<h3>Ajoute ton premier client</h3><p class="mute small">Ses passages réguliers apparaîtront ici, semaine après semaine.</p><div class="row" style="justify-content:center"><button class="btn pri" data-act="newClient">Nouveau client</button><button class="btn ghost" data-act="demo">Essayer avec des exemples</button></div></div>`;
  else if(!due.length)list=`<p class="mute">Aucun passage prévu dans les 7 prochains jours. Indique un rythme d’entretien dans la fiche d’un client pour le voir ici.</p>`;
  else list=due.map(c=>{const lt=c.prochain<t;return`<div class="item"><div class="grow"><h3>${esc(c.nom)}</h3><div class="small mute">${esc([c.adresse,c.ville].filter(Boolean).join(", "))}${c.tel?" · "+esc(c.tel):""}</div><span class="chip ${lt?"red":c.prochain===t?"sun":""}">${lt?"En retard · ":c.prochain===t?"Aujourd’hui · ":""}${esc(dS(c.prochain))}</span></div><button class="btn pri sm" data-act="done" data-id="${esc(c.id)}">Fait ✓</button></div>`}).join("");
- return`<section class="hero"><h1>${hello}</h1><div class="sub">${esc(new Date().toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"}))}</div>
+ const lg=String(S.set.logo||"").startsWith("data:image/")?`<img class="logo" src="${esc(S.set.logo)}" alt="Logo">`:"";
+ return`<section class="hero"><div class="row between" style="flex-wrap:nowrap;align-items:flex-start"><div><h1>${hello}</h1><div class="sub">${esc(new Date().toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"}))}</div></div>${lg}</div>
  <div class="row" style="margin-top:14px;align-items:flex-end"><div class="big">${due.length}</div><div style="padding-bottom:6px">jardin${due.length>1?"s":""} à entretenir<br>dans les 7 jours</div></div>${HILLS}</section>
  ${setupBanner()}
  <div class="card"><h2 style="font-size:20px;margin-bottom:6px">Cette semaine</h2>${list}</div>
@@ -359,6 +384,15 @@ function setView(){
  ${F("iban","IBAN pour les virements (facultatif)")}
  ${F("delai","Délai de paiement des factures (jours)","number",'inputmode="numeric" min="0"')}
  <p class="hint">Tes documents porteront la mention « EI » et « TVA non applicable, art. 293 B du CGI », propres à la micro-entreprise.</p></div>
+ <div class="card"><h2 style="font-size:20px">Apparence</h2>
+ <div class="hint" style="font-weight:600">Couleurs</div>
+ <div class="sw">${THEMES.map(t=>`<button data-act="theme" data-v="${t.id}" aria-pressed="${t.id===curTheme().id}"><i><b style="background:${t.g}"></b><b style="background:${t.sun}"></b></i>${t.n}</button>`).join("")}</div>
+ <div class="hint" style="font-weight:600">Affichage</div>
+ <div class="seg" style="margin:4px 0 14px">${[["auto","Auto"],["light","Clair"],["dark","Sombre"]].map(([k,l])=>`<button data-act="mode" data-v="${k}" aria-pressed="${(s.mode||"auto")===k}">${l}</button>`).join("")}</div>
+ <div class="hint" style="font-weight:600">Logo</div>
+ <p class="hint">Il apparaît sur l’appli et en tête des devis, factures et attestations. Un PNG ou un JPEG, de préférence sur fond blanc.</p>
+ ${String(s.logo||"").startsWith("data:image/")?`<div class="logoPrev"><img src="${esc(s.logo)}" alt="Logo actuel"><button class="btn sm danger" data-act="logoDel">Retirer</button></div>`:""}
+ <label class="btn sm">${s.logo?"Changer le logo":"Choisir une image"}<input type="file" id="logoIn" accept="image/png,image/jpeg,image/webp,image/*" hidden></label></div>
  <div class="card"><h2 style="font-size:20px">Numérotation</h2><p class="hint">Chaque document reçoit un numéro qui se suit sans trou, par année : D-${new Date().getFullYear()}-001 pour les devis, F-${new Date().getFullYear()}-001 pour les factures. S’il a déjà émis des documents ailleurs cette année, indique à quel numéro reprendre.</p>
  <div class="two"><label class="f"><span>Prochain devis</span><input data-s="startD" type="number" inputmode="numeric" min="1" value="${esc(nextNum("devis").slice(7)*1)}"></label><label class="f"><span>Prochaine facture</span><input data-s="startF" type="number" inputmode="numeric" min="1" value="${esc(nextNum("facture").slice(7)*1)}"></label></div>
  <p class="hint">Prochains numéros : <b>${esc(nextNum("devis"))}</b> et <b>${esc(nextNum("facture"))}</b>.</p></div>
@@ -497,16 +531,18 @@ const clean=v=>String(v??"").replace(/[  ]/g," ").replace(/[^\x00-\xff€’�
 const eP=n=>clean(eur(n));
 function me(){const s=S.set;return{n:(s.prenom+" "+s.nom).trim(),lines:[((s.prenom+" "+s.nom).trim()||"Nom à compléter")+" EI",s.adresse,(s.cp+" "+s.ville).trim(),s.tel&&"Tél. "+s.tel,s.email,s.siret&&"SIRET "+s.siret,s.sap&&"Déclaration SAP n° "+s.sap].filter(Boolean)}}
 function pdfHead(p,title,info){
- const s=S.set,L=18,R=192;
- p.setTextColor(31,90,50);p.setFont("helvetica","bold");p.setFontSize(17);p.text(clean(s.entreprise||me().n||"Mon entreprise"),L,22);
+ const s=S.set,L=18,R=192;let top=22;
+ if(String(s.logo||"").startsWith("data:image/")&&s.logoW&&s.logoH){const ra=s.logoW/s.logoH;let lh=18,lw=lh*ra;if(lw>55){lw=55;lh=lw/ra}
+  try{p.addImage(s.logo,s.logo.startsWith("data:image/png")?"PNG":"JPEG",L,10,lw,lh);top=10+lh+7}catch(e){}}
+ p.setTextColor(...rgb(curTheme().gd));p.setFont("helvetica","bold");p.setFontSize(17);p.text(clean(s.entreprise||me().n||"Mon entreprise"),L,top);
  p.setTextColor(20,34,26);p.setFont("helvetica","normal");p.setFontSize(9.5);
- const ls=me().lines;ls.forEach((l,i)=>p.text(clean(l),L,28+i*4.6));
+ const ls=me().lines;ls.forEach((l,i)=>p.text(clean(l),L,top+6+i*4.6));
  p.setFont("helvetica","bold");p.setFontSize(21);p.text(title,R,22,{align:"right"});
  p.setFont("helvetica","normal");p.setFontSize(10);info.forEach((l,i)=>p.text(clean(l),R,29+i*5,{align:"right"}));
- return Math.max(28+ls.length*4.6+6,60);
+ return Math.max(top+6+ls.length*4.6+6,60);
 }
 function clientBox(p,c,y){
- p.setFillColor(234,243,230);p.roundedRect(112,y-6,80,30,2,2,"F");
+ p.setFillColor(...rgb(curTheme().g2));p.roundedRect(112,y-6,80,30,2,2,"F");
  p.setFontSize(8.5);p.setTextColor(93,107,96);p.text("Client",116,y);
  p.setFontSize(10.5);p.setTextColor(20,34,26);p.setFont("helvetica","bold");p.text(clean(c.nom||""),116,y+6);p.setFont("helvetica","normal");
  [c.adresse,((c.cp||"")+" "+(c.ville||"")).trim()].filter(Boolean).forEach((l,i)=>p.text(clean(l),116,y+11.5+i*5));
@@ -523,7 +559,7 @@ function pdfDoc(d,build){
  const s=S.set,c=client(d.clientId)||{nom:""},isF=d.type==="facture",p=new J({unit:"mm",format:"a4"});
  const info=["N° "+d.num,"Date : "+dFR(d.date),isF?(d.statut==="payée"?"Payée le "+dFR(d.payeLe):"À régler avant le "+dFR(d.echeance||addDays(d.date,s.delai||15))):"Valable jusqu’au "+dFR(addDays(d.date,30))];
  let y=pdfHead(p,isF?"FACTURE":"DEVIS",info);clientBox(p,c,y);y+=34;
- const L=18,R=192,hdr=()=>{p.setFillColor(31,90,50);p.rect(L,y,R-L,8,"F");p.setTextColor(255,255,255);p.setFont("helvetica","bold");p.setFontSize(9.5);
+ const L=18,R=192,hdr=()=>{p.setFillColor(...rgb(curTheme().gd));p.rect(L,y,R-L,8,"F");p.setTextColor(255,255,255);p.setFont("helvetica","bold");p.setFontSize(9.5);
   p.text("Désignation",L+3,y+5.4);p.text("Qté",132,y+5.4,{align:"right"});p.text("Unité",136,y+5.4);p.text("Prix unit.",166,y+5.4,{align:"right"});p.text("Total",R-3,y+5.4,{align:"right"});y+=12;p.setFont("helvetica","normal");p.setTextColor(20,34,26)};
  hdr();
  d.lignes.forEach((l,i)=>{const ls=p.splitTextToSize(clean(l.label+(l.sap?" *":"")),104),h=ls.length*4.6+2;
@@ -531,7 +567,7 @@ function pdfDoc(d,build){
   if(i%2){p.setFillColor(244,247,241);p.rect(L,y-4.4,R-L,h+1.6,"F")}
   p.setFontSize(10);p.text(ls,L+3,y);p.text(clean(String(l.qte).replace(".",",")),132,y,{align:"right"});p.text(clean(l.unite),136,y);p.text(eP(l.pu),166,y,{align:"right"});p.text(eP(num(l.qte)*num(l.pu)),R-3,y,{align:"right"});y+=h});
  y+=4;if(y>240){p.addPage();y=20}
- p.setDrawColor(31,90,50);p.setLineWidth(.4);p.line(120,y,R,y);y+=8;
+ p.setDrawColor(...rgb(curTheme().gd));p.setLineWidth(.4);p.line(120,y,R,y);y+=8;
  p.setFont("helvetica","bold");p.setFontSize(13);p.text("Total à payer",124,y);p.text(eP(tot(d)),R-3,y,{align:"right"});p.setFont("helvetica","normal");
  y+=5;p.setFontSize(8.5);p.setTextColor(93,107,96);p.text("TVA non applicable, art. 293 B du CGI",R-3,y,{align:"right"});y+=9;
  const sp=sapTot(d);
@@ -570,7 +606,7 @@ function pdfAtt(cid){
  const r=attData(attYear).find(x=>x.id===cid);if(!r)return;
  const s=S.set,c=client(cid)||{nom:"Client"},p=new J({unit:"mm",format:"a4"}),nm=me().n||"Nom à compléter";
  let y=pdfHead(p,"ATTESTATION",["Fiscale annuelle","Année "+attYear]);clientBox(p,c,y);y+=38;
- p.setFont("helvetica","bold");p.setFontSize(14);p.setTextColor(31,90,50);p.text(clean("Attestation fiscale annuelle "+attYear),18,y);y+=9;p.setFont("helvetica","normal");
+ p.setFont("helvetica","bold");p.setFontSize(14);p.setTextColor(...rgb(curTheme().gd));p.text(clean("Attestation fiscale annuelle "+attYear),18,y);y+=9;p.setFont("helvetica","normal");
  y=para(p,`Je soussigné(e) ${nm}, ${s.entreprise?s.entreprise+", ":""}entrepreneur individuel, organisme de services à la personne déclaré sous le n° ${s.sap||"(à compléter)"}, atteste que ${c.nom}, domicilié(e) ${[c.adresse,c.cp,c.ville].filter(Boolean).join(" ")||"(adresse à compléter)"}, a bénéficié à son domicile de services à la personne : petits travaux de jardinage.`,y,10.5,[20,34,26]);y+=3;
  const rows=[["Montant total payé en "+attYear,eur(r.montant)],["Dont réglé en CESU préfinancé",eur(r.cesu)],["Heures d’intervention",r.heures?String(r.heures).replace(".",",")+" h":"—"],["Intervenant",nm],["Nature de l’organisme","Entreprise"],["Mode d’intervention","Prestataire"],["Factures concernées",r.factures.join(", ")]];
  rows.forEach(([a,b],i)=>{if(i%2){p.setFillColor(244,247,241);p.rect(18,y-4.6,174,7,"F")}p.setFontSize(10);p.setTextColor(93,107,96);p.text(clean(a),21,y);p.setTextColor(20,34,26);p.setFont("helvetica",i===0?"bold":"normal");const v=p.splitTextToSize(clean(b),90);p.text(v,189,y,{align:"right"});p.setFont("helvetica","normal");y+=Math.max(7,v.length*4.6+2.4)});
@@ -614,6 +650,9 @@ const A={
    if(d.num!==lastNum){toast("Une facture émise ne se supprime pas : passe-la en « annulée ».");return}}
   if(!b.dataset.armed){b.dataset.armed=1;b.textContent="Confirmer la suppression";return}const old=M[d.id];del(d.id);closeSheet();toast("Document supprimé.","Annuler",()=>put(d.id,old))},
  attPdf:b=>pdfAtt(b.dataset.id),
+ theme:b=>{const s=JSON.parse(JSON.stringify(S.set));s.theme=b.dataset.v;put("settings",s)},
+ mode:b=>{const s=JSON.parse(JSON.stringify(S.set));s.mode=b.dataset.v;put("settings",s)},
+ logoDel:()=>{const s=JSON.parse(JSON.stringify(S.set));delete s.logo;delete s.logoW;delete s.logoH;put("settings",s);toast("Logo retiré.")},
  exp:()=>{E=null;expSheet()},
  csv:b=>exportCsv(b.dataset.k),
  tSap:b=>setT(b.dataset.i,"sap",!S.set.tarifs[b.dataset.i].sap),
@@ -631,6 +670,13 @@ document.addEventListener("change",e=>{const t=e.target;
  if(t.dataset.s){const s=JSON.parse(JSON.stringify(S.set));s[t.dataset.s]=t.dataset.s==="delai"?Math.max(0,parseInt(t.value)||0):/^start/.test(t.dataset.s)?Math.max(1,parseInt(t.value)||1):t.value.trim();if(s[t.dataset.s]!==S.set[t.dataset.s])put("settings",s)}
  if(t.dataset.ti){const v=t.dataset.tf==="prix"?num(t.value):t.value;setT(t.dataset.ti,t.dataset.tf,v)}
  if(t.id==="attY"){attYear=t.value;render()}
+ if(t.id==="logoIn"&&t.files[0]){const f=t.files[0];t.value="";const r=new FileReader();
+  r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,600/Math.max(im.width,im.height)),cv=document.createElement("canvas");cv.width=Math.max(1,Math.round(im.width*k));cv.height=Math.max(1,Math.round(im.height*k));
+   const x=cv.getContext("2d");x.fillStyle="#ffffff";x.fillRect(0,0,cv.width,cv.height);x.drawImage(im,0,0,cv.width,cv.height);
+   let u=cv.toDataURL("image/png");if(u.length>350000)u=cv.toDataURL("image/jpeg",.88);
+   const s=JSON.parse(JSON.stringify(S.set));s.logo=u;s.logoW=cv.width;s.logoH=cv.height;put("settings",s);toast("Logo ajouté.")};
+   im.onerror=()=>toast("Image illisible. Essaie un PNG ou un JPEG.");im.src=r.result};
+  r.readAsDataURL(f)}
  if(E&&t.id==="e-client"){readHead();docSheet()}
  if(E&&t.id==="e-statut"&&E.type==="facture"){readHead();if(E.statut==="payée"&&!E.payeLe)E.payeLe=today();docSheet()}
  if(t.id==="imp"&&t.files[0]){t.files[0].text().then(x=>{const m=JSON.parse(x);let n=0;for(const[k,v]of Object.entries(m)){if((k==="settings"||/^[cd]-[a-z0-9]+$/.test(k))&&v&&typeof v==="object"){put(k,v);n++}}toast(n+" éléments restaurés.")}).catch(()=>toast("Ce fichier n’est pas une copie valide."));t.value=""}
