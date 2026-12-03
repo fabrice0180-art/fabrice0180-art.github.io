@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Carnet Vert</title>
+<script>try{if(navigator.standalone||matchMedia("(display-mode: standalone)").matches)document.documentElement.classList.add("pwa")}catch(e){}</script>
 <meta name="theme-color" content="#1a4a2a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -24,9 +25,10 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-html,body{height:100%;overscroll-behavior:none}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow:hidden;display:flex;flex-direction:column;height:100vh;height:100dvh}
-#scroll{flex:1;min-height:0;overflow-y:auto;overflow-x:clip;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;padding-bottom:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(60px + env(safe-area-inset-bottom))}
+html.pwa,html.pwa body{height:100%;overscroll-behavior:none}
+html.pwa body{overflow:hidden;display:flex;flex-direction:column;position:fixed;top:0;right:0;bottom:0;left:0;height:auto;padding-bottom:0}
+html.pwa #scroll{flex:1;min-height:0;overflow-y:auto;overflow-x:clip;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;padding-bottom:16px}
 body.lock{overflow:hidden}
 h1,h2,h3{margin:0;line-height:1.1;text-wrap:balance}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -104,7 +106,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 </div></div>
 
 <style>
-.tabs{flex:none;position:relative;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:max(0px,calc(env(safe-area-inset-bottom) - 24px));z-index:5}
+.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:max(0px,calc(env(safe-area-inset-bottom) - 24px));z-index:5}
+html.pwa .tabs{position:relative;flex:none}
 .tabs div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:100%;max-width:640px}
 .tabs button{border:0;background:none;min-height:44px;padding:0;display:flex;align-items:center;justify-content:center;font-size:0;line-height:0;font-weight:600;color:var(--mute);cursor:pointer}
 .tabs svg{width:22px;height:22px;padding:5px 16px;box-sizing:content-box;border-radius:99px}
@@ -300,6 +303,12 @@ function backupBanner(){
  if(Date.now()-last<14*864e5)return"";
  return`<div class="banner"><div class="grow"><b>Pense à ta sauvegarde</b><br>Tes données sont sur ce téléphone. Une copie de temps en temps et rien ne se perd.</div><button class="btn sun sm" data-act="export">Sauvegarder</button></div>`;
 }
+function installBanner(){
+ const pwa=document.documentElement.classList.contains("pwa"),ios=/iPhone|iPad|iPod/i.test(navigator.userAgent);
+ let off=false;try{off=localStorage.getItem("carnet-vert-hint")==="1"}catch(e){}
+ if(pwa||!ios||off)return"";
+ return`<div class="banner"><div class="grow"><b>Mets Carnet Vert en plein écran</b><br>Touche Partager <span aria-hidden="true">⬆︎</span> en bas de Safari, puis « Sur l’écran d’accueil ». Ensuite, ouvre-le toujours depuis l’icône : Safari et l’icône gardent chacun leurs propres données.</div><button class="x" data-act="hintOff" aria-label="Masquer">×</button></div>`;
+}
 function setupBanner(){
  const s=S.set;if(s.siret&&s.sap&&s.nom)return backupBanner();
  return`<div class="banner"><div class="grow"><b>Complète tes infos</b><br>Nom, SIRET et n° de déclaration SAP apparaîtront sur tes devis, factures et attestations.</div><button class="btn sun sm" data-act="go" data-v="set">Compléter</button></div>`;
@@ -322,7 +331,7 @@ function home(){
  const lg=String(S.set.logo||"").startsWith("data:image/")?`<img class="logo" src="${esc(S.set.logo)}" alt="Logo">`:"";
  return`<section class="hero"><div class="row between" style="flex-wrap:nowrap;align-items:flex-start"><div><h1>${hello}</h1><div class="sub">${esc(new Date().toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"}))}</div></div>${lg}</div>
  <div class="row" style="margin-top:14px;align-items:flex-end"><div class="big">${due.length}</div><div style="padding-bottom:6px">jardin${due.length>1?"s":""} à entretenir<br>dans les 7 jours</div></div>${HILLS}</section>
- ${setupBanner()}
+ ${installBanner()}${setupBanner()}
  <div class="card"><h2 style="font-size:20px;margin-bottom:6px">Cette semaine</h2>${list}</div>
  <div class="stats"><div class="card stat"><span class="small mute">À encaisser</span><b class="money">${eur(unpaid.reduce((s,d)=>s+tot(d),0))}</b><span class="small ${late?"":"mute"}" style="${late?"color:var(--red)":""}">${unpaid.length} facture${unpaid.length>1?"s":""}${late?" · "+late+" en retard":""}</span></div>
  <div class="card stat"><span class="small mute">Encaissé en ${esc(mName)}</span><b class="money">${eur(month)}</b><span class="small mute">À déclarer à l’Urssaf · ${eur(year)} en ${yr}</span></div></div>
@@ -631,7 +640,7 @@ const setT=(i,f,v)=>{const s=JSON.parse(JSON.stringify(S.set));s.tarifs[i][f]=v;
 
 /* ---------- actions ---------- */
 const A={
- go:b=>{view=b.dataset.v;closeSheet();render();const sc=document.getElementById("scroll");if(sc)sc.scrollTop=0},
+ go:b=>{view=b.dataset.v;closeSheet();render();const sc=document.getElementById("scroll");if(sc)sc.scrollTop=0;scrollTo(0,0)},
  close:closeSheet,
  newClient:()=>{E=null;clientSheet()},
  client:b=>{E=null;clientSheet(client(b.dataset.id))},
@@ -660,6 +669,7 @@ const A={
    if(d.num!==lastNum){toast("Une facture émise ne se supprime pas : passe-la en « annulée ».");return}}
   if(!b.dataset.armed){b.dataset.armed=1;b.textContent="Confirmer la suppression";return}const old=M[d.id];del(d.id);closeSheet();toast("Document supprimé.","Annuler",()=>put(d.id,old))},
  attPdf:b=>pdfAtt(b.dataset.id),
+ hintOff:()=>{try{localStorage.setItem("carnet-vert-hint","1")}catch(e){}render()},
  theme:b=>{const s=JSON.parse(JSON.stringify(S.set));s.theme=b.dataset.v;put("settings",s)},
  mode:b=>{const s=JSON.parse(JSON.stringify(S.set));s.mode=b.dataset.v;put("settings",s)},
  logoDel:()=>{const s=JSON.parse(JSON.stringify(S.set));delete s.logo;delete s.logoW;delete s.logoH;put("settings",s);toast("Logo retiré.")},
