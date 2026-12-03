@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Carnet Vert</title>
 <meta name="theme-color" content="#1a4a2a">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -24,7 +24,9 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
+html,body{height:100%;overscroll-behavior:none}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow:hidden;display:flex;flex-direction:column;height:100vh;height:100dvh}
+#scroll{flex:1;min-height:0;overflow-y:auto;overflow-x:clip;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;padding-bottom:16px}
 body.lock{overflow:hidden}
 h1,h2,h3{margin:0;line-height:1.1;text-wrap:balance}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -57,9 +59,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .note:empty{display:none}
 </style>
 
-<div class="app">
+<div id="scroll"><div class="app">
 <style>
-.hero{background:var(--gd);color:#eef6ea;position:relative;overflow:hidden;padding:22px 20px 0;border-radius:0 0 26px 26px}
+.hero{background:var(--gd);color:#eef6ea;position:relative;overflow:hidden;padding:calc(22px + env(safe-area-inset-top)) 20px 0;border-radius:0 0 26px 26px}
 .hero h1{font-size:clamp(28px,7vw,40px);font-weight:800}
 .hero .sub{opacity:.85;margin-top:4px}
 .hero svg{display:block;width:calc(100% + 40px);height:96px;margin:10px -20px 0}
@@ -79,7 +81,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .list-btn .grow{flex:1}
 .list-btn h3{font-size:17px;font-weight:600}
 .list-btn:focus-visible{outline:3px solid var(--sun)}
-.pagehead{padding:22px 16px 4px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.pagehead{padding:calc(22px + env(safe-area-inset-top)) 16px 4px;display:flex;justify-content:space-between;align-items:center;gap:10px}
 .pagehead h1{font-size:clamp(26px,7vw,32px);font-weight:800}
 .pagehead .row{flex-wrap:nowrap;gap:8px}
 .search{width:calc(100% - 32px);margin:8px 16px 0;min-height:46px;padding:0 14px;border-radius:14px;border:1px solid var(--line);background:var(--card)}
@@ -99,10 +101,10 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 </style>
 <main id="main"></main>
 <p class="note" id="note"></p>
-</div>
+</div></div>
 
 <style>
-.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom);z-index:5}
+.tabs{flex:none;position:relative;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom);z-index:5}
 .tabs div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:100%;max-width:640px}
 .tabs button{border:0;background:none;min-height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;font-weight:600;color:var(--mute);cursor:pointer}
 .tabs svg{width:24px;height:24px}
@@ -119,7 +121,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .sheet{position:fixed;inset:0;z-index:10;display:flex;align-items:flex-end;justify-content:center}
 .sheet[hidden]{display:none}
 .scrim{position:absolute;inset:0;background:rgba(8,20,12,.45)}
-.panel{position:relative;background:var(--bg);width:100%;max-width:640px;max-height:94vh;overflow-y:auto;border-radius:24px 24px 0 0;padding:8px 16px 28px;animation:up .22s ease-out}
+.panel{position:relative;background:var(--bg);width:100%;max-width:640px;max-height:calc(100dvh - env(safe-area-inset-top) - 8px);padding-bottom:calc(28px + env(safe-area-inset-bottom))!important;overflow-y:auto;border-radius:24px 24px 0 0;padding:8px 16px 28px;animation:up .22s ease-out}
 @keyframes up{from{transform:translateY(40px);opacity:.4}}
 .grab{width:44px;height:5px;border-radius:9px;background:var(--line);margin:4px auto 10px}
 .shead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}
@@ -136,18 +138,20 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .sap{border:1px solid var(--line);background:transparent;border-radius:99px;min-height:36px;padding:0 12px;font-size:13px;font-weight:600;cursor:pointer;color:var(--mute)}
 .sap[aria-pressed=true]{background:var(--g2);border-color:transparent;color:var(--g)}
 .x{border:0;background:none;min-width:44px;min-height:44px;font-size:22px;color:var(--mute);cursor:pointer}
-.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 0 8px;scrollbar-width:none}
-.chips button{flex:none;min-height:40px;padding:0 14px;border-radius:99px;border:1px dashed var(--g);background:transparent;color:var(--g);font-weight:600;cursor:pointer;white-space:nowrap}
+.chips{display:flex;flex-wrap:wrap;gap:8px;padding:4px 0 8px}
+.chips button{min-height:40px;padding:8px 14px;border-radius:20px;border:1px dashed var(--g);background:transparent;color:var(--g);font-weight:600;cursor:pointer;text-align:left;line-height:1.25}
+textarea.lbl{display:block;width:100%;min-height:46px;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:16px;line-height:1.4;font-weight:600;resize:none;overflow:hidden;overflow-wrap:anywhere}
 .total{background:var(--gd);color:#eef6ea;border-radius:20px;padding:16px 18px;margin:14px 0}
 .total .big{font-size:44px}
 .total .sub{opacity:.85;font-size:15px;margin-top:6px}
 .actions{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:14px}
 .actions .wide{grid-column:1/-1}
 .hint{font-size:14px;color:var(--mute);margin:6px 0}
-.tr{display:grid;grid-template-columns:minmax(0,1fr) 92px 84px auto auto;gap:6px;align-items:center;margin:8px 0}
+.tr{display:grid;grid-template-columns:92px minmax(0,1fr) auto auto;gap:6px;align-items:center;margin:10px 0;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.tr .lbl{grid-column:1/-1}
 .tr input,.tr select{min-height:44px;padding:0 10px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:16px;width:100%}
-@media(max-width:480px){.tr{grid-template-columns:minmax(0,1fr) 84px auto;}.tr .tu{grid-column:1}.tr .tp{grid-column:2/4}}
-.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:14px;display:flex;gap:14px;align-items:center;z-index:20;max-width:calc(100% - 32px);font-size:15px;box-shadow:0 6px 24px rgba(0,0,0,.2)}
+
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:14px;display:flex;gap:14px;align-items:center;z-index:20;max-width:calc(100% - 32px);font-size:15px;box-shadow:0 6px 24px rgba(0,0,0,.2)}
 .toast[hidden]{display:none}
 .toast button{border:0;background:none;color:var(--sun);font-weight:700;cursor:pointer;min-height:36px}
 </style>
@@ -278,6 +282,8 @@ const HILLS=`<svg viewBox="0 0 400 96" preserveAspectRatio="xMidYMax slice" aria
 <g style="fill:var(--h4)" opacity=".55"><circle cx="58" cy="70" r="6"/><circle cx="266" cy="72" r="5"/></g>
 <path d="M0 92c100-10 300-10 400 0v4H0z" style="fill:var(--gd)"/></svg>`;
 
+const grow=el=>{el.style.height="auto";el.style.height=(el.scrollHeight+2)+"px"};
+const growAll=()=>document.querySelectorAll("textarea.lbl").forEach(grow);
 function render(){
  applyTheme();
  document.querySelectorAll(".tabs button").forEach(b=>{if(b.dataset.v===view)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
@@ -286,6 +292,7 @@ function render(){
  else if(view==="clients"){m.innerHTML=clientsView();listClients()}
  else if(view==="docs")m.innerHTML=docsView();
  else m.innerHTML=setView();
+ growAll();
 }
 function backupBanner(){
  if(Object.keys(M).length<3)return"";let last=0;try{last=Number(localStorage.getItem(BK))||0}catch(e){}
@@ -397,8 +404,8 @@ function setView(){
  <div class="two"><label class="f"><span>Prochain devis</span><input data-s="startD" type="number" inputmode="numeric" min="1" value="${esc(nextNum("devis").slice(7)*1)}"></label><label class="f"><span>Prochaine facture</span><input data-s="startF" type="number" inputmode="numeric" min="1" value="${esc(nextNum("facture").slice(7)*1)}"></label></div>
  <p class="hint">Prochains numéros : <b>${esc(nextNum("devis"))}</b> et <b>${esc(nextNum("facture"))}</b>.</p></div>
  <div class="card"><h2 style="font-size:20px">Mes tarifs</h2><p class="hint">Ils deviennent des boutons pour remplir un devis en un geste. La pastille « crédit d’impôt » marque les petits travaux de jardinage éligibles.</p>
- ${s.tarifs.map((t,i)=>`<div class="tr"><input data-ti="${i}" data-tf="label" value="${esc(t.label)}" aria-label="Prestation"><select class="tu" data-ti="${i}" data-tf="unite" aria-label="Unité">${UNITS.map(u=>`<option ${u===t.unite?"selected":""}>${u}</option>`).join("")}</select><input class="tp" data-ti="${i}" data-tf="prix" inputmode="decimal" value="${esc(t.prix)}" aria-label="Prix en euros"><button class="sap" data-act="tSap" data-i="${i}" aria-pressed="${!!t.sap}">${t.sap?"Crédit d’impôt":"Non éligible"}</button><button class="x" data-act="tDel" data-i="${i}" aria-label="Supprimer ce tarif">×</button></div>`).join("")}
- <button class="btn sm" data-act="tAdd">+ Ajouter un tarif</button></div>
+ ${s.tarifs.map((t,i)=>`<div class="tr"><textarea class="lbl" rows="1" data-ti="${i}" data-tf="label" aria-label="Prestation">${esc(t.label)}</textarea><select class="tu" data-ti="${i}" data-tf="unite" aria-label="Unité">${UNITS.map(u=>`<option ${u===t.unite?"selected":""}>${u}</option>`).join("")}</select><input class="tp" data-ti="${i}" data-tf="prix" inputmode="decimal" value="${esc(t.prix)}" aria-label="Prix en euros"><button class="sap" data-act="tSap" data-i="${i}" aria-pressed="${!!t.sap}">${t.sap?"Crédit d’impôt":"Non éligible"}</button><button class="x" data-act="tDel" data-i="${i}" aria-label="Supprimer ce tarif">×</button></div>`).join("")}
+ <button class="btn pri sm" data-act="tAdd">+ Ajouter une prestation</button></div>
  <div class="card"><h2 style="font-size:20px">Sauvegarde</h2><p class="hint">Tes données sont enregistrées sur ce téléphone, nulle part ailleurs. Télécharge une copie chaque semaine et garde-la dans Fichiers, iCloud ou par e-mail. Elle sert aussi à retrouver tout sur un autre appareil avec « Restaurer une copie ».</p>
  <div class="row"><button class="btn sm" data-act="export">Télécharger une copie</button><label class="btn sm ghost">Restaurer une copie<input type="file" id="imp" accept=".json,application/json" hidden></label></div></div>`;
 }
@@ -443,15 +450,15 @@ function docSheet(){openSheet(edHTML())}
 function edHTML(){
  const d=E,isF=d.type==="facture",c=client(d.clientId);
  const opts=`<option value="">Choisir un client…</option>${S.clients.map(c=>`<option value="${esc(c.id)}" ${c.id===d.clientId?"selected":""}>${esc(c.nom)}</option>`).join("")}<option value="__new" ${d.clientId==="__new"?"selected":""}>+ Nouveau client</option>`;
- const lines=d.lignes.map((l,i)=>`<div class="ln"><input data-i="${i}" data-f="label" value="${esc(l.label)}" placeholder="Prestation" aria-label="Prestation">
+ const lines=d.lignes.map((l,i)=>`<div class="ln"><textarea class="lbl" rows="1" data-i="${i}" data-f="label" placeholder="Prestation" aria-label="Prestation">${esc(l.label)}</textarea>
  <div class="l2"><input data-i="${i}" data-f="qte" inputmode="decimal" value="${esc(l.qte)}" aria-label="Quantité"><select data-i="${i}" data-f="unite" aria-label="Unité">${UNITS.map(u=>`<option ${u===l.unite?"selected":""}>${u}</option>`).join("")}</select><input data-i="${i}" data-f="pu" inputmode="decimal" value="${esc(l.pu)}" aria-label="Prix unitaire en euros"><span class="lt money" data-lt="${i}">${eur(num(l.qte)*num(l.pu))}</span></div>
- <div class="foot"><button class="sap" data-act="lSap" data-i="${i}" aria-pressed="${!!l.sap}">${l.sap?"Crédit d’impôt":"Non éligible"}</button><button class="x" data-act="lDel" data-i="${i}" aria-label="Retirer la ligne">×</button></div></div>`).join("");
+ <div class="foot"><div class="row" style="gap:6px"><button class="sap" data-act="lSap" data-i="${i}" aria-pressed="${!!l.sap}">${l.sap?"Crédit d’impôt":"Non éligible"}</button>${S.set.tarifs.some(t=>t.label.trim().toLowerCase()===String(l.label).trim().toLowerCase())?"":`<button class="sap" data-act="lKeep" data-i="${i}">+ Mes tarifs</button>`}</div><button class="x" data-act="lDel" data-i="${i}" aria-label="Retirer la ligne">×</button></div></div>`).join("");
  return`<div class="shead"><h2>${isF?"Facture":"Devis"} <span class="mute" style="font-weight:600;font-size:16px">${esc(d.num||"nouveau")}</span></h2><button class="x" data-act="close" aria-label="Fermer">×</button></div>
- <div class="two"><label class="f"><span>Client</span><select id="e-client">${opts}</select></label><label class="f"><span>Date</span><input type="date" id="e-date" value="${esc(d.date)}"></label></div>
+ <label class="f"><span>Client</span><select id="e-client">${opts}</select></label><label class="f"><span>Date</span><input type="date" id="e-date" value="${esc(d.date)}"></label>
  <label class="f" id="e-newwrap" ${d.clientId==="__new"?"":"hidden"}><span>Nom du nouveau client</span><input id="e-new" value="${esc(d.newName||"")}" placeholder="Ex. M. Bernard"></label>
  ${c&&(num(c.surface)||num(c.haie))?`<p class="hint">${esc(c.nom)} : ${[num(c.surface)?esc(c.surface)+" m² de pelouse":"",num(c.haie)?esc(c.haie)+" m de haies":""].filter(Boolean).join(" · ")}</p>`:""}
  <div class="hint" style="margin-top:14px;font-weight:600">Ajouter en un geste</div>
- <div class="chips">${S.set.tarifs.map((t,i)=>`<button data-act="addT" data-i="${i}">+ ${esc(t.label)}</button>`).join("")}<button data-act="addL">+ Ligne libre</button></div>
+ <div class="chips">${S.set.tarifs.map((t,i)=>`<button data-act="addT" data-i="${i}">+ ${esc(t.label)}</button>`).join("")}<button data-act="addL">+ Nouvelle prestation</button></div>
  ${lines||`<p class="mute">Touche une prestation ci-dessus pour commencer.</p>`}
  <div class="total"><div class="small" style="opacity:.85">Total</div><div class="big money" id="e-tot">${eur(tot(d))}</div><div class="sub" id="e-sap"></div></div>
  ${isF?`<div class="two"><label class="f"><span>Statut</span><select id="e-statut">${["à payer","payée","annulée"].map(s=>`<option ${s===d.statut?"selected":""}>${s}</option>`).join("")}</select></label><label class="f"><span>${d.statut==="payée"?"Payée le":"À régler avant le"}</span><input type="date" id="${d.statut==="payée"?"e-paye":"e-ech"}" value="${esc(d.statut==="payée"?(d.payeLe||today()):d.echeance)}"></label></div>
@@ -617,13 +624,13 @@ function pdfAtt(cid){
 }
 
 /* ---------- feuille ---------- */
-function openSheet(h){$("#sb").innerHTML=h;$("#sheet").hidden=false;document.body.classList.add("lock");if(E)updTot();const f=$("#sb input:not([type=hidden]),#sb select");if(f&&window.matchMedia("(min-width:700px)").matches)f.focus()}
+function openSheet(h){$("#sb").innerHTML=h;$("#sheet").hidden=false;growAll();document.body.classList.add("lock");if(E)updTot();const f=$("#sb input:not([type=hidden]),#sb select");if(f&&window.matchMedia("(min-width:700px)").matches)f.focus()}
 function closeSheet(){$("#sheet").hidden=true;document.body.classList.remove("lock");E=null}
 const setT=(i,f,v)=>{const s=JSON.parse(JSON.stringify(S.set));s.tarifs[i][f]=v;put("settings",s)};
 
 /* ---------- actions ---------- */
 const A={
- go:b=>{view=b.dataset.v;closeSheet();render();scrollTo(0,0)},
+ go:b=>{view=b.dataset.v;closeSheet();render();const sc=document.getElementById("scroll");if(sc)sc.scrollTop=0},
  close:closeSheet,
  newClient:()=>{E=null;clientSheet()},
  client:b=>{E=null;clientSheet(client(b.dataset.id))},
@@ -639,6 +646,8 @@ const A={
  addT:b=>{readHead();const t=S.set.tarifs[b.dataset.i],c=client(E.clientId);let q=1;if(c&&t.unite==="m²"&&num(c.surface))q=num(c.surface);if(c&&t.unite==="ml"&&num(c.haie))q=num(c.haie);E.lignes.push({label:t.label,qte:q,unite:t.unite,pu:t.prix,sap:!!t.sap});docSheet()},
  addL:()=>{readHead();E.lignes.push({label:"",qte:1,unite:"h",pu:0,sap:true});docSheet();const ins=document.querySelectorAll('#sb [data-f="label"]');ins[ins.length-1]?.focus()},
  lSap:b=>{const l=E.lignes[b.dataset.i];l.sap=!l.sap;b.setAttribute("aria-pressed",l.sap);b.textContent=l.sap?"Crédit d’impôt":"Non éligible";updTot()},
+ lKeep:b=>{readHead();const l=E.lignes[b.dataset.i];if(!String(l.label).trim()){toast("Écris d’abord l’intitulé de la prestation.");return}
+  const s=JSON.parse(JSON.stringify(S.set));s.tarifs.push({label:String(l.label).trim(),unite:l.unite,prix:num(l.pu),sap:!!l.sap});put("settings",s);docSheet();toast("Ajoutée à tes tarifs : elle sera proposée dans tes prochains devis.")},
  lDel:b=>{readHead();E.lignes.splice(b.dataset.i,1);docSheet()},
  saveDoc:()=>{if(saveDoc()){const t=E.type;closeSheet();toast(t==="devis"?"Devis enregistré.":"Facture enregistrée.")}},
  mail:()=>{if(saveDoc()){const d=S.docs.find(x=>x.id===E.id);docSheet();if(!(client(d.clientId)||{}).email&&!/iPhone|iPad|iPod|Android/i.test(navigator.userAgent))toast("Astuce : ajoute l’e-mail du client dans sa fiche.");sendMail(d)}},
@@ -657,14 +666,15 @@ const A={
  csv:b=>exportCsv(b.dataset.k),
  tSap:b=>setT(b.dataset.i,"sap",!S.set.tarifs[b.dataset.i].sap),
  tDel:b=>{const s=JSON.parse(JSON.stringify(S.set));s.tarifs.splice(b.dataset.i,1);put("settings",s)},
- tAdd:()=>{const s=JSON.parse(JSON.stringify(S.set));s.tarifs.push({label:"Nouvelle prestation",unite:"h",prix:30,sap:true});put("settings",s)},
+ tAdd:()=>{const s=JSON.parse(JSON.stringify(S.set));s.tarifs.push({label:"",unite:"h",prix:30,sap:true});put("settings",s);const ls=document.querySelectorAll('textarea[data-tf="label"]');const el=ls[ls.length-1];if(el){el.placeholder="Nom de la prestation";el.focus()}},
  export:async()=>{if(!dl){toast("Le téléchargement n’est pas possible ici.");return}try{await dl.save({filename:"Carnet Vert sauvegarde "+today()+".json",data:JSON.stringify(M,null,1)});try{localStorage.setItem(BK,String(Date.now()))}catch(x){}render();toast("Copie enregistrée.")}catch(e){if(e&&e.code!=="declined")toast("La copie n’a pas pu être enregistrée.")}}
 };
 document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(b&&A[b.dataset.act]){e.preventDefault();A[b.dataset.act](b,e)}});
-document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#sheet").hidden)closeSheet()});
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.classList&&e.target.classList.contains("lbl")){e.preventDefault();e.target.blur();return}if(e.key==="Escape"&&!$("#sheet").hidden)closeSheet()});
 document.addEventListener("input",e=>{const t=e.target;
+ if(t.classList&&t.classList.contains("lbl"))grow(t);
  if(t.id==="q")listClients();
- if(E&&t.dataset.f!==undefined&&t.dataset.i!==undefined){E.lignes[t.dataset.i][t.dataset.f]=t.value;updTot()}
+ if(E&&t.dataset.f!==undefined&&t.dataset.i!==undefined){E.lignes[t.dataset.i][t.dataset.f]=t.dataset.f==="label"?t.value.replace(/\n/g," "):t.value;updTot()}
 });
 document.addEventListener("change",e=>{const t=e.target;
  if(t.dataset.s){const s=JSON.parse(JSON.stringify(S.set));s[t.dataset.s]=t.dataset.s==="delai"?Math.max(0,parseInt(t.value)||0):/^start/.test(t.dataset.s)?Math.max(1,parseInt(t.value)||1):t.value.trim();if(s[t.dataset.s]!==S.set[t.dataset.s])put("settings",s)}
