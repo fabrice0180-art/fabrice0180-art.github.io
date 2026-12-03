@@ -175,8 +175,8 @@ const DEF_TARIFS=[
  {label:"Évacuation des déchets verts",unite:"forfait",prix:25,sap:true},
  {label:"Création de massif",unite:"h",prix:40,sap:false},
  {label:"Fournitures et plantes",unite:"u",prix:10,sap:false}];
-const DEF_SET={prenom:"",nom:"",entreprise:"",adresse:"",cp:"",ville:"",tel:"",email:"",siret:"",sap:"",iban:"",delai:15,startD:1,startF:1,tarifs:DEF_TARIFS};
-const APP_VERSION="2.1",APP_DATE="3 décembre 2026";
+const DEF_SET={prenom:"",nom:"",entreprise:"",adresse:"",cp:"",ville:"",tel:"",email:"",siret:"",sap:"",iban:"",delai:15,relanceJ:7,startD:1,startF:1,tarifs:DEF_TARIFS};
+const APP_VERSION="2.2",APP_DATE="3 décembre 2026";
 const UNITS=["h","m²","ml","u","forfait"];
 const THEMES=[
  {id:"foret",n:"Forêt",g:"#1f5a32",gd:"#1a4a2a",gk:"#4fae6c",g2:"#e3efdd",sun:"#f2b632",bg:"#f3f6ee"},
@@ -326,6 +326,19 @@ function setupBanner(){
  const s=S.set;if(s.siret&&s.sap&&s.nom)return backupBanner();
  return`<div class="banner"><div class="grow"><b>Complète tes infos</b><br>Nom, SIRET et n° de déclaration SAP apparaîtront sur tes devis, factures et attestations.</div><button class="btn sun sm" data-act="go" data-v="set">Compléter</button></div>`;
 }
+const daysSince=s=>s?Math.floor((pd(today())-pd(s))/864e5):0;
+function toRelance(){
+ const t=today(),J=Math.max(1,parseInt(S.set.relanceJ)||7);
+ const dv=S.docs.filter(d=>d.type==="devis"&&d.statut==="en attente"&&d.envoyeLe&&daysSince(d.relanceLe||d.envoyeLe)>=J);
+ const fc=S.docs.filter(d=>d.type==="facture"&&d.statut==="à payer"&&d.echeance&&d.echeance<t&&(!d.relanceLe||daysSince(d.relanceLe)>=J));
+ return dv.concat(fc);
+}
+function relanceCard(){
+ const r=toRelance();if(!r.length)return"";
+ return`<div class="card"><h2 style="font-size:20px;margin-bottom:6px">À relancer</h2>${r.map(d=>{const isF=d.type==="facture",n=isF?daysSince(d.echeance):daysSince(d.envoyeLe);
+  return`<div class="item"><div class="grow"><h3>${esc(cname(d))}</h3><div class="small mute">${isF?"Facture":"Devis"} ${esc(d.num)} · <span class="money">${eur(tot(d))}</span></div><span class="chip ${isF?"red":"sun"}">${isF?"Échue depuis "+n+" j":"Sans réponse depuis "+n+" j"}${d.relanceLe?" · déjà relancé":""}</span></div>
+  <div style="display:grid;gap:6px"><button class="btn pri sm" data-act="relance" data-id="${esc(d.id)}">Relancer</button>${isF?`<button class="btn sm" data-act="quickPaid" data-id="${esc(d.id)}">Payée</button>`:`<button class="btn sm" data-act="quickOk" data-id="${esc(d.id)}">Accepté</button>`}</div></div>`}).join("")}</div>`;
+}
 function home(){
  const t=today(),wk=addDays(t,6),yr=t.slice(0,4),ym=t.slice(0,7);
  const due=S.clients.filter(c=>c.freq>0&&c.prochain&&c.prochain<=wk).sort((a,b)=>a.prochain.localeCompare(b.prochain));
@@ -345,6 +358,7 @@ function home(){
  return`<section class="hero"><div class="row between" style="flex-wrap:nowrap;align-items:flex-start"><div><h1>${hello}</h1><div class="sub">${esc(new Date().toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"}))}</div></div>${lg}</div>
  <div class="row" style="margin-top:14px;align-items:flex-end"><div class="big">${due.length}</div><div style="padding-bottom:6px">jardin${due.length>1?"s":""} à entretenir<br>dans les 7 jours</div></div>${HILLS}</section>
  ${installBanner()}${setupBanner()}
+ ${relanceCard()}
  <div class="card"><h2 style="font-size:20px;margin-bottom:6px">Cette semaine</h2>${list}</div>
  <div class="stats"><div class="card stat"><span class="small mute">À encaisser</span><b class="money">${eur(unpaid.reduce((s,d)=>s+tot(d),0))}</b><span class="small ${late?"":"mute"}" style="${late?"color:var(--red)":""}">${unpaid.length} facture${unpaid.length>1?"s":""}${late?" · "+late+" en retard":""}</span></div>
  <div class="card stat"><span class="small mute">Encaissé en ${esc(mName)}</span><b class="money">${eur(month)}</b><span class="small mute">À déclarer à l’Urssaf · ${eur(year)} en ${yr}</span></div></div>
@@ -366,7 +380,7 @@ function listClients(){
 }
 function statusChip(d){
  const t=today();
- if(d.type==="devis")return d.statut==="accepté"?`<span class="chip">Accepté</span>`:d.statut==="refusé"?`<span class="chip grey">Refusé</span>`:`<span class="chip sun">${d.envoyeLe?"Envoyé · "+esc(dS(d.envoyeLe)):"À envoyer"}</span>`;
+ if(d.type==="devis")return d.statut==="accepté"?`<span class="chip">Accepté</span>`:d.statut==="refusé"?`<span class="chip grey">Refusé</span>`:(d.envoyeLe&&daysSince(d.relanceLe||d.envoyeLe)>=Math.max(1,parseInt(S.set.relanceJ)||7)?`<span class="chip red">À relancer</span>`:`<span class="chip sun">${d.envoyeLe?"Envoyé · "+esc(dS(d.envoyeLe)):"À envoyer"}</span>`);
  if(d.statut==="payée")return`<span class="chip">Payée</span>`;
  if(d.statut==="annulée")return`<span class="chip grey">Annulée</span>`;
  return(d.echeance||"9")<t?`<span class="chip red">En retard</span>`:`<span class="chip sun">À payer</span>`;
@@ -414,6 +428,7 @@ function setView(){
  ${F("sap","N° de déclaration SAP","text",'placeholder="SAP suivi du SIREN"')}
  ${F("iban","IBAN pour les virements (facultatif)")}
  ${F("delai","Délai de paiement des factures (jours)","number",'inputmode="numeric" min="0"')}
+ ${F("relanceJ","Proposer une relance après (jours sans réponse)","number",'inputmode="numeric" min="1"')}
  <p class="hint">Tes documents porteront la mention « EI » et « TVA non applicable, art. 293 B du CGI », propres à la micro-entreprise.</p></div>
  <div class="card"><h2 style="font-size:20px">Apparence</h2>
  <div class="hint" style="font-weight:600">Couleurs</div>
@@ -616,13 +631,16 @@ function pdfDoc(d,build){
  footer(p);const name=`${isF?"Facture":"Devis"} ${d.num} ${clean(c.nom).replace(/[^\p{L}\p{N} _.-]/gu,"")}.pdf`.replace(/\s+/g," ").trim();
  if(build)return{p,name};save(p,name);
 }
-function sendMail(d){
+function sendMail(d,rel){
  const b=pdfDoc(d,true);if(!b)return;
  const s=S.set,c=client(d.clientId)||{},isF=d.type==="facture",who=s.entreprise||me().n,
-  subject=`${isF?"Facture":"Devis"} ${d.num}${who?" – "+who:""}`,
-  body=`Bonjour,\n\nVeuillez trouver ci-joint ${isF?"la facture":"le devis"} n° ${d.num} d’un montant de ${clean(eur(tot(d)))}.${sapTot(d)>0?`\nLes petits travaux de jardinage ouvrent droit à un crédit d’impôt de 50 % : coût réel estimé ${clean(eur(tot(d)-sapTot(d)/2))}.`:""}${isF?"":"\nPour l’accepter, il suffit de me le renvoyer signé avec la mention « Bon pour accord », ou de répondre à ce message."}\n\nBien cordialement,\n${me().n}${s.entreprise?"\n"+s.entreprise:""}${s.tel?"\n"+s.tel:""}`;
+  subject=`${rel?"Relance – ":""}${isF?"Facture":"Devis"} ${d.num}${who?" – "+who:""}`,
+  sig=`\n\nBien cordialement,\n${me().n}${s.entreprise?"\n"+s.entreprise:""}${s.tel?"\n"+s.tel:""}`,
+  relBody=isF?`Bonjour,\n\nSauf erreur de ma part, la facture n° ${d.num} du ${dFR(d.date)}, d’un montant de ${clean(eur(tot(d)))}, arrivée à échéance le ${dFR(d.echeance)}, n’a pas encore été réglée. Je vous la joins de nouveau.\n\nMerci de bien vouloir procéder au règlement${s.iban?" par virement (IBAN "+s.iban+")":""}. Si vous l’avez réglée entre-temps, merci de ne pas tenir compte de ce message.${sig}`
+   :`Bonjour,\n\nJe me permets de revenir vers vous au sujet du devis n° ${d.num} du ${dFR(d.date)}, d’un montant de ${clean(eur(tot(d)))}${sapTot(d)>0?` (soit ${clean(eur(tot(d)-sapTot(d)/2))} après crédit d’impôt)`:""}. Je vous le joins de nouveau.\n\nAvez-vous pu en prendre connaissance ? Je reste disponible pour en parler ou l’ajuster à vos besoins.${sig}`,
+  body=rel?relBody:`Bonjour,\n\nVeuillez trouver ci-joint ${isF?"la facture":"le devis"} n° ${d.num} d’un montant de ${clean(eur(tot(d)))}.${sapTot(d)>0?`\nLes petits travaux de jardinage ouvrent droit à un crédit d’impôt de 50 % : coût réel estimé ${clean(eur(tot(d)-sapTot(d)/2))}.`:""}${isF?"":"\nPour l’accepter, il suffit de me le renvoyer signé avec la mention « Bon pour accord », ou de répondre à ce message."}\n\nBien cordialement,\n${me().n}${s.entreprise?"\n"+s.entreprise:""}${s.tel?"\n"+s.tel:""}`;
  const blob=b.p.output("blob"),f=new File([blob],b.name,{type:"application/pdf"});
- const mark=()=>{const cur=S.docs.find(x=>x.id===d.id);if(cur){put(d.id,{...cur,envoyeLe:today()});if(E&&E.id===d.id){E.envoyeLe=today();docSheet()}}};
+ const fld=rel?"relanceLe":"envoyeLe",mark=()=>{const cur=S.docs.find(x=>x.id===d.id);if(cur){put(d.id,{...cur,[fld]:today()});if(E&&E.id===d.id){E[fld]=today();docSheet()}}};
  const mobile=/iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
  if(mobile&&navigator.canShare&&navigator.canShare({files:[f]})){
   navigator.share({files:[f],title:subject,text:body}).then(()=>{mark();toast("Envoyé. Pense à choisir Mail et l’adresse du client.")}).catch(e=>{if(!e||e.name!=="AbortError")toast("Partage impossible. Utilise le bouton PDF.")});
@@ -675,6 +693,9 @@ const A={
   const s=JSON.parse(JSON.stringify(S.set));s.tarifs.push({label:String(l.label).trim(),unite:l.unite,prix:num(l.pu),sap:!!l.sap});put("settings",s);docSheet();toast("Ajoutée à tes tarifs : elle sera proposée dans tes prochains devis.")},
  lDel:b=>{readHead();E.lignes.splice(b.dataset.i,1);docSheet()},
  saveDoc:()=>{if(saveDoc()){const t=E.type;closeSheet();toast(t==="devis"?"Devis enregistré.":"Facture enregistrée.")}},
+ relance:b=>{const d=S.docs.find(x=>x.id===b.dataset.id);if(!d)return;if(!window.jspdf){toast("Le générateur de PDF se charge, réessaie dans un instant.");return}sendMail(d,true)},
+ quickOk:b=>{const d=S.docs.find(x=>x.id===b.dataset.id);if(d){put(d.id,{...d,statut:"accepté"});toast("Devis accepté. Tu peux le transformer en facture depuis Documents.")}},
+ quickPaid:b=>{const d=S.docs.find(x=>x.id===b.dataset.id);if(d){put(d.id,{...d,statut:"payée",payeLe:today()});toast("Facture marquée payée aujourd’hui.")}},
  mail:()=>{if(saveDoc()){const d=S.docs.find(x=>x.id===E.id);docSheet();if(!(client(d.clientId)||{}).email&&!/iPhone|iPad|iPod|Android/i.test(navigator.userAgent))toast("Astuce : ajoute l’e-mail du client dans sa fiche.");sendMail(d)}},
  pdf:()=>{if(saveDoc()){const d=S.docs.find(x=>x.id===E.id)||E;docSheet();pdfDoc(d)}},
  toFact:()=>{if(!saveDoc())return;const d=E;put(d.id,{...d,statut:"accepté"});const t=today();
@@ -703,7 +724,7 @@ document.addEventListener("input",e=>{const t=e.target;
  if(E&&t.dataset.f!==undefined&&t.dataset.i!==undefined){E.lignes[t.dataset.i][t.dataset.f]=t.dataset.f==="label"?t.value.replace(/\n/g," "):t.value;updTot()}
 });
 document.addEventListener("change",e=>{const t=e.target;
- if(t.dataset.s){const s=JSON.parse(JSON.stringify(S.set));s[t.dataset.s]=t.dataset.s==="delai"?Math.max(0,parseInt(t.value)||0):/^start/.test(t.dataset.s)?Math.max(1,parseInt(t.value)||1):t.value.trim();if(s[t.dataset.s]!==S.set[t.dataset.s])put("settings",s)}
+ if(t.dataset.s){const s=JSON.parse(JSON.stringify(S.set));s[t.dataset.s]=t.dataset.s==="delai"?Math.max(0,parseInt(t.value)||0):t.dataset.s==="relanceJ"?Math.max(1,parseInt(t.value)||7):/^start/.test(t.dataset.s)?Math.max(1,parseInt(t.value)||1):t.value.trim();if(s[t.dataset.s]!==S.set[t.dataset.s])put("settings",s)}
  if(t.dataset.ti){const v=t.dataset.tf==="prix"?num(t.value):t.value;setT(t.dataset.ti,t.dataset.tf,v)}
  if(t.id==="attY"){attYear=t.value;render()}
  if(t.id==="logoIn"&&t.files[0]){const f=t.files[0];t.value="";const r=new FileReader();
